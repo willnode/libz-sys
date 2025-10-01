@@ -91,13 +91,7 @@ fn main() {
     //
     // In any case test if zlib is actually installed and if so we link to it,
     // otherwise continue below to build things.
-    if zlib_installed(&mut cfg) {
-        println!("cargo:rustc-link-lib=z");
-        return;
-    }
-
-    // For convenience fallback to building zlib if attempting to link zlib failed
-    build_zlib(&mut cfg, &target)
+    println!("cargo:rustc-link-lib=z");
 }
 
 fn build_zlib(cfg: &mut cc::Build, target: &str) {
@@ -221,20 +215,3 @@ fn try_vcpkg() -> bool {
     }
 }
 
-fn zlib_installed(cfg: &mut cc::Build) -> bool {
-    let mut cmd = cfg.get_compiler().to_command();
-    cmd.arg("src/smoke.c")
-        .arg("-g0")
-        .arg("-o")
-        .arg("/dev/null")
-        .arg("-lz");
-
-    println!("running {:?}", cmd);
-    if let Ok(status) = cmd.status() {
-        if status.success() {
-            return true;
-        }
-    }
-
-    false
-}
